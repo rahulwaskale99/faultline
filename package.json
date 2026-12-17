@@ -1,0 +1,25 @@
+{
+  "name": "faultline-workbench",
+  "version": "1.0.0",
+  "description": "Model service failures, test recovery policies and replay outages in the browser.",
+  "author": "waskel_Ji",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "build": "node build.mjs",
+    "test": "node --test",
+    "compare": "node cli.mjs --compare",
+    "dev": "node build.mjs --watch",
+    "test:browser": "node tools/smoke.mjs"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "devDependencies": {
+    "@fontsource-variable/inter": "5.3.2",
+    "@fontsource-variable/jetbrains-mono": "5.3.1",
+    "esbuild": "0.25.11",
+    "lucide": "0.542.0",
+    "playwright-core": "1.66.0"
+  }
+}

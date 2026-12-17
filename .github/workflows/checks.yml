@@ -1,0 +1,29 @@
+name: Faultline checks
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  simulation:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - name: Check simulation and CLI
+        run: node --test
+      - name: Check the checkout recovery budget
+        run: node cli.mjs --compare --max-failed 5000
+      - name: Rebuild the standalone app
+        run: |
+          npm ci --no-audit --no-fund
+          npm run build
+          git diff --exit-code --stat -- index.html
+      - name: Exercise the workbench in Chrome
+        run: npm run test:browser

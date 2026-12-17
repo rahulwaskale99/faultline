@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+ <meta charset="utf-8">
+ <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+ <title>Faultline — System design simulator</title>
+ <meta name="description" content="Break a service in a simulated architecture. Trace the fallout, replay the incident and compare recovery strategies in your browser.">
+ <meta name="theme-color" content="#101117">
+ <meta property="og:title" content="Faultline • Test your architecture under pressure">
+ <meta property="og:description" content="Inject a virtual outage and compare recovery strategies on the same workload. No cloud setup.">
+ <meta property="og:image" content="https://rahulwaskale99.github.io/faultline/media/workbench.png">
+ <meta name="twitter:card" content="summary_large_image">
+ <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='10' fill='%23765cfa'/%3E%3Cpath fill='none' stroke='%23fff' stroke-linecap='round' stroke-linejoin='round' stroke-width='3' d='M4 21h8l5-12 6 22 5-13 2 3h6'/%3E%3C/svg%3E">
+ <style>/*CSS*/</style>
+</head>
+<body>
+<header>
+ <div class="home">
+  <button id="controls" class="icon mobile" data-i="sliders" aria-label="Open controls"></button>
+  <button class="brand" id="brand" title="About Faultline">
+   <svg class="mark" viewBox="0 0 40 40" aria-hidden="true">
+    <defs><linearGradient id="logo" x1="0%" y1="0%" x2="95%" y2="95%"><stop stop-color="#b39cff"/><stop offset="1" stop-color="#6950ef"/></linearGradient></defs>
+    <path fill="url(#logo)" d="M0 15C0 4 4 0 15 0H25Q40 0 40 15V25Q40 40 25 40H15Q0 40 0 25Z"/>
+    <path d="M5 21h7l5-12 6 22 5-15 3 5h4" fill="none" stroke="white" stroke-width="3.25" stroke-linecap="round" stroke-linejoin="round"/>
+   </svg>
+   Faultline
+  </button>
+ </div>
+ <button id="scenarios" class="subtle" title="Choose architecture"><i data-i="layers"></i><span id="project">Checkout service</span><i data-i="down"></i></button>
+ <div class="head-space"></div>
+ <div class="transport">
+  <span class="runtime"><i class="dot"></i><b id="running">Live</b><time id="timer">00:00</time></span>
+  <button class="icon" data-i="pause" id="pause" title="Pause (Space)" aria-label="Pause"></button>
+  <button id="speed" title="Simulation speed" aria-label="Cycle simulation speed">1×</button>
+  <button class="icon" id="reset" data-i="reset" title="Clear incidents and restart" aria-label="Reset simulation"></button>
+ </div>
+ <div class="header-tools">
+  <button id="theme" class="icon" data-i="sun" title="Switch theme" aria-label="Switch theme"></button>
+  <a class="icon" href="https://github.com/rahulwaskale99/faultline" rel="noopener" target="_blank" data-i="github" aria-label="Faultline source on GitHub" title="View source on GitHub"></a>
+  <button class="primary" id="share" data-i="share" aria-label="Share and export"><span>Share</span></button>
+ </div>
+</header>
+<div id="veil" hidden></div>
+<div class="bench">
+ <aside id="sidebar">
+  <div class="sidehead mobile"><b>Simulation controls</b><button class="icon" data-i="x" id="closeSide" aria-label="Close controls"></button></div>
+  <div class="sidebody">
+   <section>
+    <div class="eyebrow"><i data-i="sliders"></i>Workload</div>
+    <div class="line">
+     <label for="rps">Incoming traffic</label>
+     <button class="micro" id="loadOptions" aria-label="Workload options" title="Workload options" data-i="tune"></button>
+    </div>
+    <div class="volume"><input id="number" type="number" min="1" max="10000" value="1200" aria-label="Target requests per second"><span>req/s</span></div>
+    <input class="range" type="range" id="rps" min="1" max="5000" value="1200" aria-label="Incoming traffic">
+    <div class="limits"><span>1</span><span id="ceiling">5k</span></div>
+   </section>
+   <section>
+    <div class="eyebrow"><i data-i="bolt"></i>Fault injection</div>
+    <div class="stack">
+     <button id="primaryFault" class="fault danger" data-i="power"><span>Fail primary DB</span><kbd>1</kbd></button>
+     <button id="apiFault" class="fault" data-i="serverOff"><span>Stop API server</span><kbd>2</kbd></button>
+     <button id="spike" class="fault" data-i="trending"><span>Traffic spike</span><kbd>3×</kbd></button>
+     <button id="lag" class="fault" data-i="clock"><span>Add latency</span><kbd>+500</kbd></button>
+    </div>
+   </section>
+   <section>
+    <div class="eyebrow"><i data-i="shield"></i>Recovery</div>
+    <label class="line switch-row"><span>Auto-failover</span><input class="switch" type="checkbox" id="auto"></label>
+    <div class="line delay"><label for="delay">Detection delay</label><select id="delay" aria-label="Detection delay"></select></div>
+    <button id="promote" class="outline full" data-i="route">Promote replica</button>
+   </section>
+  </div>
+  <div class="sidefoot">
+   <button id="about" title="About and keyboard shortcuts"><span class="avatar">W</span><span>waskel_Ji<small>faultline</small></span><i data-i="help"></i></button>
+  </div>
+ </aside>
+ <main>
+  <div id="metrics"></div>
+  <section class="diagram" aria-label="Architecture">
+   <div class="board-header">
+    <h1>Topology</h1><div id="health" class="status"><i class="dot"></i>Healthy</div>
+    <div class="actions">
+     <button class="outline" id="add" data-i="plus" title="Add a service (N)" aria-label="Add service"><span>Add node</span></button>
+     <button id="drill" class="outline" data-i="start" title="On-call drill" aria-label="Run on-call drill"><span>Run drill</span></button>
+     <button id="compare" class="secondary" data-i="compare" title="Compare failover strategies"><span>Compare</span></button>
+    </div>
+   </div>
+   <button id="mission" hidden></button>
+   <div id="canvas" tabindex="0" aria-label="Drag nodes to reposition. Select a node to inspect, modify or connect it.">
+    <div id="world">
+     <svg id="routes" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"></svg>
+     <div id="nodes"></div>
+    </div>
+   </div>
+   <div class="board-footer">
+    <div class="zoom">
+     <button data-i="minus" id="out" aria-label="Zoom out" title="Zoom out"></button>
+     <button id="scale" title="Reset zoom">100%</button>
+     <button data-i="plus" id="in" aria-label="Zoom in" title="Zoom in"></button>
+     <button data-i="focus" id="fit" aria-label="Fit graph" title="Fit graph (0)"></button>
+    </div>
+    <button id="rescue" hidden><span id="waiting"></span><b id="switchNow"></b></button>
+    <div class="key"><span><i></i>Active</span><span><i></i>Standby</span><span><i></i>Failed</span></div>
+   </div>
+   <div id="prompt" hidden></div>
+   <div id="toast" role="status" hidden></div>
+  </section>
+  <section id="dock">
+   <div class="dockhead">
+    <button id="timelineTab" aria-pressed="true" data-i="activity">Timeline</button>
+    <button id="logTab" aria-pressed="false" data-i="list">Events <small id="logCount"></small></button>
+    <div id="legend"><span>Successful</span><span>Failed</span></div>
+    <span class="since" id="rangeText">Last 90s</span>
+   </div>
+   <div id="history">
+    <div id="plot"></div>
+    <input id="seek" type="range" aria-label="Replay the last 90 seconds" min="0" max="89" value="89">
+    <div id="cursor" hidden></div><div id="hover" hidden></div>
+   </div>
+   <div id="events" hidden></div>
+  </section>
+ </main>
+</div>
+<dialog id="modal" aria-labelledby="heading">
+ <div class="dialog-top"><div><div id="kicker" class="eyebrow"></div><h2 id="heading"></h2></div><button data-i="x" class="icon" aria-label="Close" id="dismiss"></button></div>
+ <div id="panel"></div>
+ <div id="problem" role="alert" hidden></div>
+</dialog>
+<input hidden type="file" id="importFile" accept=".json,application/json">
+<noscript>Faultline needs JavaScript enabled.</noscript>
+<!--APP-->
+</body>
+</html>
