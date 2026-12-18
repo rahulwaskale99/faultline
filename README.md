@@ -1,3 +1,5 @@
+<p align="center"><a href="https://github.com/rahulwaskale99"><img src="https://raw.githubusercontent.com/rahulwaskale99/rahulwaskale99/main/gallery/signature.svg" width="145" alt="waskel_ji"></a><br><sub>faultline &nbsp; · &nbsp; <a href="https://rahulwaskale99.github.io/stressframe/?guide=faultline">Quick start &amp; optional AI help</a></sub></p>
+
 # Faultline
 
 **Your checkout gets 1,200 requests a second. The primary database just went offline. What do you do first?**
@@ -6,7 +8,7 @@
 
 ## About
 
-Faultline is an interactive system design simulator by [**waskel_Ji**](https://github.com/rahulwaskale99). Build a service graph, take a node offline, then rewind the last 90 seconds to try another recovery. The simulation runs entirely in your browser, including when you open the standalone HTML offline.
+Faultline is an interactive system design simulator by [**waskel_ji**](https://github.com/rahulwaskale99). Build a service graph, take a node offline, then rewind the last 90 seconds to try another recovery. The simulation runs entirely in your browser, including when you open the standalone HTML offline.
 
 [![Faultline workbench with two API servers, a database proxy and a standby replica. The timeline shows three earlier incidents.](media/workbench.png)](https://rahulwaskale99.github.io/faultline/)
 

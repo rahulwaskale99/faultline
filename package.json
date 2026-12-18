@@ -2,7 +2,7 @@
   "name": "faultline-workbench",
   "version": "1.0.0",
   "description": "Model service failures, test recovery policies and replay outages in the browser.",
-  "author": "waskel_Ji",
+  "author": "waskel_ji",
   "type": "module",
   "private": true,
   "scripts": {

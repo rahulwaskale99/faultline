@@ -654,7 +654,7 @@ function error(msg) {
 function about() {
   show(
     'about',
-    'Faultline  /  waskel_Ji',
+    'Faultline  /  waskel_ji',
     'System design playground',
     '<p>Experiment with one-second traffic windows in a local model. Nothing connects to your infrastructure.</p>' +
       '<div class="info"><b>Try an outage</b><p>Fail the primary and watch the failed request count. Promote the replica to restore service. Compare runs both recovery policies against the same traffic.</p></div>' +
